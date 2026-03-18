@@ -11,6 +11,7 @@
 namespace dtb {
 class Settings;
 class MainFrame;
+
 class MainPanel : public QWidget, public PluginProxyInterface
 {
     Q_OBJECT
@@ -41,6 +42,7 @@ private:
     DefaultColor m_defaultColor;
     QStringList m_blackList;
     Settings *m_settings;
+    QPointer<QWidget> m_mainFrame;
 };
 }
 

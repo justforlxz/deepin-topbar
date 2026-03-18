@@ -95,6 +95,13 @@
                             "reset": false,
                             "type": "checkbox",
                             "default": true
+                        }, {
+                            "key": "round_corner",
+                            "name": "Enable Round Corner",
+                            "text": "Enable Round Corner",
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
                         }
                     ]
                 }

@@ -1,4 +1,6 @@
 #include "mainpanel.h"
+#include <DSettingsDialog>
+
 #include "../modules/account/accountplugin.h"
 #include "../modules/indicator/indicatorplugin.h"
 #include "../modules/network/networkplugin.h"
@@ -18,7 +20,10 @@
 #include <QPen>
 #include <QKeyEvent>
 #include <QEvent>
-#include <DSettingsDialog>
+#include <QProcess>
+#include <QSettings>
+#include <QFileInfo>
+#include <QCoreApplication>
 
 DWIDGET_USE_NAMESPACE
 
@@ -27,6 +32,7 @@ using namespace dtb;
 MainPanel::MainPanel(QWidget *parent)
     : QWidget(parent)
     , m_settings(&Settings::InStance())
+    , m_mainFrame(parent)
 {
     initUI();
     initConnect();
@@ -51,11 +57,23 @@ void MainPanel::initUI()
 void MainPanel::initConnect()
 {
     connect(m_settings, &Settings::valueChanged, this, [=] (const QString &key, const QVariant &value) {
+        qDebug() << "Settings changed:" << key << value;
+
         if (key == "base.base_setting.enable_dock") {
             QSettings setting("deepin", "dde-dock");
             setting.beginGroup("tray");
             setting.setValue("enable", value.toBool());
         }
+
+        QTimer::singleShot(300, this, &MainPanel::reload);
+    });
+
+    connect(m_settings, &Settings::settingsFileChanged, this, [=]() {
+        qDebug() << "Settings file changed externally, synchronizing DSettings";
+
+        m_settings->settings()->sync();
+
+        QTimer::singleShot(300, this, &MainPanel::reload);
     });
 }
 
@@ -161,7 +179,13 @@ void MainPanel::loadModules()
 
 void MainPanel::loadModule(PluginsItemInterface * const module)
 {
-    if (!m_settings->settings()->value(QString("base.Module.%1").arg(module->pluginName())).toBool()) {
+    QString key = QString("base.Module.%1").arg(module->pluginName());
+    bool shouldLoad = m_settings->settings()->value(key).toBool();
+
+    qDebug() << "Loading module:" << module->pluginName() << "Key:" << key << "Should load:" << shouldLoad;
+
+    if (!shouldLoad) {
+        qDebug() << "Skipping module:" << module->pluginName();
         delete module;
         return;
     }
@@ -172,6 +196,11 @@ void MainPanel::loadModule(PluginsItemInterface * const module)
 
 void MainPanel::reload()
 {
+    qDebug() << "=== Starting reload process ===";
+
+    qDebug() << "Syncing DSettings before reload";
+    m_settings->settings()->sync();
+
     for (int i = 0; i != m_moduleMap.size(); i++) {
         PluginsItemInterface *inter = m_moduleMap.keys().at(i);
 
@@ -194,6 +223,8 @@ void MainPanel::reload()
     }
 
     loadModules();
+
+    qDebug() << "=== Reload process completed ===";
 }
 
 void MainPanel::hidePopupWindow()
@@ -211,15 +242,11 @@ void MainPanel::hidePopupWindow()
 
 void MainPanel::showSettingDialog()
 {
-    DSettingsDialog *dialog = new DSettingsDialog;
+    QString programPath = QCoreApplication::applicationDirPath() + "/deepin-topbar-settings";
+    QString buildPath = "/home/pifw/Desktop/deepin-topbar/Build/src/tools/topbar-settings/deepin-topbar-settings";
 
-    dialog->updateSettings(m_settings->settings());
+    QString pathToUse = QFileInfo::exists(programPath) ? programPath : buildPath;
 
-    dialog->exec();
-
-    dialog->deleteLater();
-
-    m_settings->settings()->sync();
-
-    QTimer::singleShot(1, this, &MainPanel::reload);
+    qDebug() << "Opening settings program:" << pathToUse;
+    QProcess::startDetached(pathToUse);
 }

@@ -1,0 +1,122 @@
+{
+    "groups": [
+        {
+            "key": "base",
+            "name": "Basic",
+            "groups": [
+                {
+                    "key": "Module",
+                    "name": "Module visible",
+                    "options": [
+                        {
+                            "key": "Indicator",
+                            "name": "Indicator",
+                            "text": "Indicator",
+                            "text-zh_CN": "指示器",
+                            "hide": true,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Network",
+                            "name": "Network",
+                            "text": "Network",
+                            "text-zh_CN": "网络",
+                            "hide": true,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Notify",
+                            "name": "Notify",
+                            "text": "Notify",
+                            "text-zh_CN": "通知",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Power",
+                            "name": "Power",
+                            "text": "Power",
+                            "text-zh_CN": "电源",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Search",
+                            "name": "Search",
+                            "text": "Search",
+                            "text-zh_CN": "搜索",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Sound",
+                            "name": "Sound",
+                            "text": "Sound",
+                            "text-zh_CN": "声音",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "System-tray",
+                            "name": "System-tray",
+                            "text": "System-tray",
+                            "text-zh_CN": "系统托盘",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "SystemInfo",
+                            "name": "System Info",
+                            "text": "System Info",
+                            "text-zh_CN": "系统信息",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Time",
+                            "name": "Time",
+                            "text": "Time",
+                            "text-zh_CN": "时间",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }
+
+                    ]
+                },
+                {
+                    "key": "base_setting",
+                    "name": "Base Setting",
+                    "options": [
+                        {
+                            "key": "enable_dock",
+                            "name": "Enable Dock tray",
+                            "text": "Enable Dock tray",
+                            "text-zh_CN": "启用 Dock 托盘",
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "round_corner",
+                            "name": "Enable Round Corner",
+                            "text": "Enable Round Corner",
+                            "text-zh_CN": "启用圆角",
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

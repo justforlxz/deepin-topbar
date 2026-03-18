@@ -33,9 +33,11 @@ public:
     enum Action {
         Home,
         Desktop,
-        Document,
-        Photo,
-        Video,
+        Videos,
+        Music,
+        Pictures,
+        Documents,
+        Downloads
     };
 
     QMenu *menu()

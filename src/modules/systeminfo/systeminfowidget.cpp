@@ -76,8 +76,8 @@ SystemInfoWidget::SystemInfoWidget(QWidget *parent)
 
     QHBoxLayout *mainLayout = new QHBoxLayout();
     mainLayout->setMargin(0);
-    mainLayout->setSpacing(0);
-//    mainLayout->setContentsMargins(3, 2, 3, 2);
+    mainLayout->setSpacing(2);
+    mainLayout->setContentsMargins(4, 0, 4, 0);
     mainLayout->addLayout(memLayout);
     mainLayout->addLayout(cpuLayout);
     mainLayout->addLayout(networklayout);

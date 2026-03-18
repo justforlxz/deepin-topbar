@@ -1,5 +1,11 @@
-
 #include <DApplication>
+#include <QCoreApplication>
+#include <QTranslator>
+#include <QLocale>
+#include <QString>
+#include <QStringList>
+#include <QFile>
+#include <QDebug>
 
 #include "dbusservice.h"
 #include "mainframe.h"
@@ -21,8 +27,32 @@ int main(int argc, char *argv[])
         a.setOrganizationName("deepin");
 
         QTranslator translator;
-        translator.load("/usr/share/deepin-topbar/translations/deepin-topbar_" +
-                        QLocale::system().name());
+        QString localeName = QLocale::system().name();
+        QString translationFile = "deepin-topbar_" + localeName + ".qm";
+        QStringList searchPaths;
+        
+        searchPaths << QCoreApplication::applicationDirPath() + "/../translations"
+                    << QCoreApplication::applicationDirPath() + "/translations"
+                    << "/usr/share/deepin-topbar/translations";
+        
+        bool loaded = false;
+        for (const QString &path : searchPaths) {
+            QString fullPath = path + "/" + translationFile;
+            if (QFile::exists(fullPath)) {
+                if (translator.load(fullPath)) {
+                    qDebug() << "Loaded translation:" << fullPath;
+                    loaded = true;
+                    break;
+                } else {
+                    qWarning() << "Failed to load translation:" << fullPath;
+                }
+            }
+        }
+        
+        if (!loaded) {
+            qWarning() << "Translation file not found for locale:" << localeName;
+        }
+        
         a.installTranslator(&translator);
 
         MainFrame *mainFrame = new MainFrame;

@@ -30,6 +30,8 @@
 #include <QDebug>
 #include <QEvent>
 #include <QImageReader>
+#include <QFile>
+#include <QCoreApplication>
 
 using namespace dtb;
 using namespace dtb::indicator;
@@ -50,9 +52,32 @@ SystemLogo::SystemLogo(QWidget *parent)
     QLabel *logoLbl = new QLabel;
 
     QPixmap pixmap = QIcon::fromTheme("deepin-logo").pixmap(TOPHEIGHT - 5, TOPHEIGHT - 5);
-    pixmap.setDevicePixelRatio(devicePixelRatioF());
+    
+    if (pixmap.isNull()) {
+        QString logoPath = QCoreApplication::applicationDirPath() + "/../../deepin-logo.svg";
+        if (!QFile::exists(logoPath)) {
+            logoPath = "/home/pifw/Desktop/deepin-topbar/deepin-logo.svg";
+        }
+        if (QFile::exists(logoPath)) {
+            QImageReader reader(logoPath);
+            reader.setScaledSize(QSize(TOPHEIGHT - 5, TOPHEIGHT - 5));
+            pixmap = QPixmap::fromImage(reader.read());
+            qDebug() << "Loaded logo from file:" << logoPath;
+        } else {
+            qWarning() << "Failed to load deepin-logo from theme or file";
+            
+            QString fallbackText = "DT";
+            logoLbl->setText(fallbackText);
+            logoLbl->setStyleSheet("QLabel { color: white; font-weight: bold; font-size: 18px; }");
+            logoLbl->setAlignment(Qt::AlignCenter);
+        }
+    } else {
+        pixmap.setDevicePixelRatio(devicePixelRatioF());
+    }
 
-    logoLbl->setPixmap(pixmap);
+    if (!pixmap.isNull()) {
+        logoLbl->setPixmap(pixmap);
+    }
 
     layout->addWidget(logoLbl);
 

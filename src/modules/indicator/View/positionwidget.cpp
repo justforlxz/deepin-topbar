@@ -24,6 +24,8 @@
 #include <QMenu>
 #include <QSignalMapper>
 #include <QUrl>
+#include <QVector>
+#include <QPair>
 
 #if 0
 QT_TRANSLATE_NOOP("PositionWidget", "Home")
@@ -53,17 +55,20 @@ PositionWidget::PositionWidget(QWidget *parent) : ContentModule(parent)
     m_menu = new QMenu(this);
 
     QSignalMapper *signalMapper = new QSignalMapper(this);
-    QMap<QString, QStandardPaths::StandardLocation> actionMap{
-        { "Home", QStandardPaths::HomeLocation },
-        { "Desktop", QStandardPaths::DesktopLocation },
-        { "Document", QStandardPaths::DocumentsLocation },
-        { "Photo", QStandardPaths::PicturesLocation },
-        { "Video", QStandardPaths::MoviesLocation }
+    
+    QVector<QPair<QString, int>> actionList{
+        { "Home", Home },
+        { "Desktop", Desktop },
+        { "Videos", Videos },
+        { "Music", Music },
+        { "Pictures", Pictures },
+        { "Documents", Documents },
+        { "Downloads", Downloads }
     };
 
-    for (auto it = actionMap.constBegin(); it != actionMap.constEnd(); ++it) {
-        QAction *action = new QAction(tr(it.key().toStdString().c_str()), this);
-        signalMapper->setMapping(action, it.value());
+    for (const auto &item : actionList) {
+        QAction *action = new QAction(tr(item.first.toStdString().c_str()), this);
+        signalMapper->setMapping(action, item.second);
         m_menu->addAction(action);
         connect(action, &QAction::triggered, signalMapper,
                 static_cast<void (QSignalMapper::*)()>(&QSignalMapper::map));
@@ -79,10 +84,36 @@ PositionWidget::PositionWidget(QWidget *parent) : ContentModule(parent)
 
 void PositionWidget::handleAction(const int &action)
 {
+    QStandardPaths::StandardLocation location;
+    
+    switch (action) {
+        case Home:
+            location = QStandardPaths::HomeLocation;
+            break;
+        case Desktop:
+            location = QStandardPaths::DesktopLocation;
+            break;
+        case Videos:
+            location = QStandardPaths::MoviesLocation;
+            break;
+        case Music:
+            location = QStandardPaths::MusicLocation;
+            break;
+        case Pictures:
+            location = QStandardPaths::PicturesLocation;
+            break;
+        case Documents:
+            location = QStandardPaths::DocumentsLocation;
+            break;
+        case Downloads:
+            location = QStandardPaths::DownloadLocation;
+            break;
+        default:
+            return;
+    }
+
     QDesktopServices::openUrl(
-        QUrl(QStandardPaths::standardLocations(
-                 static_cast<QStandardPaths::StandardLocation>(action))
-                 .first()));
+        QUrl(QStandardPaths::standardLocations(location).first()));
 
     emit requestHidePopupWindow();
 }

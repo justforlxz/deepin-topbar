@@ -1,6 +1,7 @@
 #include "mainframe.h"
 
 #include "frame/utils/global.h"
+#include "settings.h"
 
 #include <QScreen>
 #include <QApplication>
@@ -95,6 +96,8 @@ void MainFrame::init()
 
     m_mainPanel = new dtb::MainPanel(this);
 
+    m_enableRoundCorner = dtb::Settings::InStance().settings()->value("base.base_setting.round_corner").toBool();
+
 //    m_showWithLauncher =new QPropertyAnimation(m_mainPanel, "pos", m_mainPanel);
 //    m_showWithLauncher->setDuration(300);
 //    m_showWithLauncher->setStartValue(QPoint(m_mainPanel->x(), -m_mainPanel->height()));
@@ -128,6 +131,16 @@ void MainFrame::initConnect()
     connect(m_backgroundAni, &QVariantAnimation::valueChanged, this, [=] (const QVariant &value){
         onBackgroundChanged(value.value<QColor>());
     }, Qt::ConnectionType::QueuedConnection);
+
+    connect(&dtb::Settings::InStance(), &dtb::Settings::valueChanged, this, [=] (const QString& key, const QVariant& value) {
+        if (key == "base.base_setting.round_corner") {
+            m_enableRoundCorner = value.toBool();
+            QTimer::singleShot(1, this, [this] { 
+                updateBorderPath(); 
+                screenChanged(); 
+            });
+        }
+    }, Qt::QueuedConnection);
 }
 
 void MainFrame::initAnimation()
@@ -203,7 +216,7 @@ void MainFrame::screenChanged()
     }
 #endif
 
-    const int frameHeight = DWindowManagerHelper::instance()->hasComposite() ? FRAMEHEIGHT : TOPHEIGHT;
+    const int frameHeight = (DWindowManagerHelper::instance()->hasComposite() && m_enableRoundCorner) ? FRAMEHEIGHT : TOPHEIGHT;
 
     // set strct partial
     xcb_ewmh_wm_strut_partial_t strut_partial;
@@ -429,7 +442,7 @@ QPainterPath MainFrame::pathHandle() const {
     QPainterPath basepath;
     basepath.addRect(rect());
 
-    if (!DWindowManagerHelper::instance()->hasComposite()) {
+    if (!DWindowManagerHelper::instance()->hasComposite() || !m_enableRoundCorner) {
         return basepath;
     }
 

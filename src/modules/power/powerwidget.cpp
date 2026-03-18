@@ -125,8 +125,8 @@ void PowerWidget::initMenu()
 
     m_sourceAction = new QAction(this);
     QAction* percentage = new QAction(tr("Show percentage"), this);
-    QAction* lastTime = new QAction(tr("Show LastTime"), this);
-    QAction* preference = new QAction(tr("Open Energy saver preferences"), this);
+    QAction* lastTime = new QAction(tr("Show last time"), this);
+    QAction* preference = new QAction(tr("Open energy saver preferences"), this);
 
     m_sourceAction->setEnabled(false);
 
@@ -164,8 +164,24 @@ void PowerWidget::refreshTipsData() {
     const uint    percentage   = qMin(100.0, qMax(0.0, data.value("Display")));
     const QString value        = QString("%1%").arg(std::round(percentage));
     const int     batteryState = m_powerInter->batteryState()["Display"];
+    const bool    plugged      = !m_powerInter->onBattery();
+    
     const bool    charging     = (batteryState == BatteryState::CHARGING ||
-                           batteryState == BatteryState::FULLY_CHARGED);
+                           batteryState == BatteryState::FULLY_CHARGED ||
+                           batteryState == BatteryState::PENDING_CHARGE ||
+                           plugged);
+    
+    qDebug() << "Battery State:" 
+             << (batteryState == BatteryState::UNKNOWN ? "UNKNOWN" :
+                 batteryState == BatteryState::CHARGING ? "CHARGING" :
+                 batteryState == BatteryState::DISCHARGING ? "DISCHARGING" :
+                 batteryState == BatteryState::EMPTY ? "EMPTY" :
+                 batteryState == BatteryState::FULLY_CHARGED ? "FULLY_CHARGED" :
+                 batteryState == BatteryState::PENDING_CHARGE ? "PENDING_CHARGE" :
+                 batteryState == BatteryState::PENDING_DISCHARGE ? "PENDING_DISCHARGE" : "OTHER")
+             << "(" << batteryState << ")";
+    qDebug() << "Plugged:" << plugged << "Charging:" << charging << "Percentage:" << percentage;
+    
     QString       tips;
 
     if (!charging) {
@@ -195,8 +211,16 @@ void PowerWidget::refreshTipsData() {
         }
     }
 
-    m_battery->setText(
-        QString("%1 %2").arg(charging ? tr("Charging") : tr("Capacity")).arg(value));
+    QString statusText;
+    if (percentage == 100 || batteryState == BatteryState::FULLY_CHARGED) {
+        statusText = tr("Charged");
+    } else if (plugged) {
+        statusText = tr("Charging");
+    } else {
+        statusText = tr("Battery");
+    }
+
+    m_battery->setText(QString("%1 %2").arg(statusText).arg(value));
 
     if (!m_powerInter->batteryIsPresent().isEmpty()) {
         if (batteryState == BatteryState::FULLY_CHARGED || percentage == 100.) {

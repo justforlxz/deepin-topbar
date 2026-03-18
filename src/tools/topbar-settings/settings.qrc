@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="settings.json">../../frame/settings.json</file>
+    </qresource>
+</RCC>

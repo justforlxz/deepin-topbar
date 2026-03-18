@@ -1,0 +1,111 @@
+{
+    "groups": [
+        {
+            "key": "base",
+            "name": "Basic",
+            "groups": [
+                {
+                    "key": "Module",
+                    "name": "Module visible",
+                    "options": [
+                        {
+                            "key": "Indicator",
+                            "name": "Indicator",
+                            "text": "指示器",
+                            "hide": true,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Network",
+                            "name": "Network",
+                            "text": "网络",
+                            "hide": true,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Notify",
+                            "name": "Notify",
+                            "text": "通知",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Power",
+                            "name": "Power",
+                            "text": "电源",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Search",
+                            "name": "Search",
+                            "text": "搜索",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Sound",
+                            "name": "Sound",
+                            "text": "声音",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "System-tray",
+                            "name": "System-tray",
+                            "text": "系统托盘",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "SystemInfo",
+                            "name": "System Info",
+                            "text": "系统信息",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "Time",
+                            "name": "Time",
+                            "text": "时间",
+                            "hide": false,
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }
+
+                    ]
+                },
+                {
+                    "key": "base_setting",
+                    "name": "Base Setting",
+                    "options": [
+                        {
+                            "key": "enable_dock",
+                            "name": "Enable Dock tray",
+                            "text": "启用 Dock 托盘",
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }, {
+                            "key": "round_corner",
+                            "name": "Enable Round Corner",
+                            "text": "启用圆角",
+                            "reset": false,
+                            "type": "checkbox",
+                            "default": true
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

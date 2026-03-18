@@ -70,6 +70,7 @@ private:
     QVariantAnimation *m_backgroundAni;
     QColor m_defaultBgColor;
     QColor m_backgroundColor;
+    bool m_enableRoundCorner;
 };
 
 #endif // MAINFRAME_H
